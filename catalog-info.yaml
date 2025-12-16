@@ -1,0 +1,94 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: demo-app
+  description: A Node.js application
+  annotations:
+    # TechDocs - Documentation as code
+    backstage.io/techdocs-ref: dir:.
+    # GitHub - PRs, Issues, Actions
+    github.com/project-slug: rhdh-dev-demo/demo-app
+    # ArgoCD - Deployment status
+    # argocd/app-name: demo-app-dev
+    argocd/app-selector: argocd.argoproj.io/instance=demo-app-bootstrap
+    # Kubernetes Topology - Pods, logs
+
+    backstage.io/kubernetes-id: demo-app
+    # backstage.io/kubernetes-namespace: demo-app-dev
+    # Tekton - Pipeline runs
+    tekton.dev/pipeline: demo-app-build
+    tekton.dev/cicd: 'true'
+    # Jira - Issues (if enabled)
+    jira/project-key: DEMO
+    # Quay - Image security (if using Quay)
+    quay.io/repository-slug: demo-app-dev/demo-app
+  labels:
+    app.kubernetes.io/name: demo-app
+    app.kubernetes.io/part-of: demo-app-system
+  tags:
+    - nodejs
+    - tekton
+    - argocd
+    - gitops
+  links:
+    - url: https://github.com/rhdh-dev-demo/demo-app
+      title: Source Code
+      icon: github
+    - url: https://github.com/rhdh-dev-demo/demo-app-gitops
+      title: GitOps Repository
+      icon: github
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.kup9t-xin7u-x37.ssaj.p3.openshiftapps.com/applications/demo-app-dev
+      title: ArgoCD - DEV
+      icon: dashboard
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.kup9t-xin7u-x37.ssaj.p3.openshiftapps.com/applications/demo-app-staging
+      title: ArgoCD - Staging
+      icon: dashboard
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.kup9t-xin7u-x37.ssaj.p3.openshiftapps.com/applications/demo-app-prod
+      title: ArgoCD - PROD
+      icon: dashboard
+    - url: https://console-openshift-console.apps.rosa.kup9t-xin7u-x37.ssaj.p3.openshiftapps.com/k8s/ns/demo-app-dev/deployments
+      title: OpenShift Console - DEV
+      icon: web
+    - url: https://console-openshift-console.apps.rosa.kup9t-xin7u-x37.ssaj.p3.openshiftapps.com/k8s/ns/demo-app-prod/deployments
+      title: OpenShift Console - PROD
+      icon: web
+    - url: https://image-registry.openshift-image-registry.svc:5000/demo-app-dev/demo-app
+      title: Container Image
+      icon: docker
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/ui-team
+  system: demo-app-system
+  providesApis:
+    - demo-app-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: demo-app-system
+  description: System for demo-app application
+  tags:
+    - nodejs
+spec:
+  owner: group:default/ui-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: demo-app-api
+  description: REST API for demo-app
+  tags:
+    - rest
+    - openapi
+  links:
+    - url: https://demo-app-demo-app-dev.apps.rosa.kup9t-xin7u-x37.ssaj.p3.openshiftapps.com/health
+      title: Health Endpoint (DEV)
+      icon: web
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/ui-team
+  system: demo-app-system
+  definition:
+    $text: ./api/openapi.yaml
